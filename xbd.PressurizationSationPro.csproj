@@ -1,0 +1,274 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{37C3BC62-16A0-48C3-B806-BC526D6DE5E4}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>xbd.PressurizationSationPro</RootNamespace>
+    <AssemblyName>xbd.PressurizationSationPro</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <ApplicationIcon>scada.ico</ApplicationIcon>
+    <!-- 说明：本工程是老式 .NET Framework 工程（非 SDK 风格），VS 里正常构建；
+         命令行 `dotnet build` 不支持这类工程的 NuGet 引用解析，请用 VS 或 msbuild 构建。 -->
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <!-- 必须固定为 x86：AForge.Video.FFMPEG 只有 32 位版本，
+         而 System.Data.SQLite 的 SQLite.Interop.dll 区分位数。
+         AnyCPU 在 64 位系统上会跑成 64 位进程，加载 32 位原生 DLL 时直接 BadImageFormatException。 -->
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup>
+    <NoWin32Manifest>true</NoWin32Manifest>
+  </PropertyGroup>
+  <!-- ============ 第三方依赖：全部由 NuGet 管理 ============
+       版本改动只需改这里的 Version，不要再往 bin 里丢 DLL。
+       还原后包体在全局缓存 %USERPROFILE%\.nuget\packages，不进仓库。 -->
+  <ItemGroup>
+    <PackageReference Include="AForge" Version="2.2.5" />
+    <PackageReference Include="AForge.Controls" Version="2.2.5" />
+    <PackageReference Include="AForge.Imaging" Version="2.2.5" />
+    <PackageReference Include="AForge.Math" Version="2.2.5" />
+    <PackageReference Include="AForge.Video" Version="2.2.5" />
+    <PackageReference Include="AForge.Video.DirectShow" Version="2.2.5" />
+    <PackageReference Include="MiniExcel" Version="1.28.5" />
+  </ItemGroup>
+  <!-- ============ 无法走 NuGet 的两个库 ============
+       AForge.Video.FFMPEG 在 nuget.org 已无可用版本；
+       System.Data.SQLite 本地是 1.0.90，NuGet 上最低只有 1.0.91，
+       换版本会连带 SQLite.Interop.dll 一起变，为不影响现有运行环境保持原样。
+       这两个 DLL 放在 libs\ 并随仓库提交。 -->
+  <ItemGroup>
+    <Reference Include="AForge.Video.FFMPEG">
+      <HintPath>libs\AForge.Video.FFMPEG.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Data.SQLite">
+      <HintPath>libs\System.Data.SQLite.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.ValueTuple" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <!-- ============ 源代码 ============ -->
+  <ItemGroup>
+    <Compile Include="工具库\DataGridViewHelper.cs" />
+    <Compile Include="界面层\FrmUserManage.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="界面层\FrmUserManage.Designer.cs">
+      <DependentUpon>FrmUserManage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="工具库\StringSecurityHelper.cs" />
+    <Compile Include="界面层\FrmReport.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="界面层\FrmReport.Designer.cs">
+      <DependentUpon>FrmReport.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="界面层\frmHistory.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="界面层\frmHistory.Designer.cs">
+      <DependentUpon>frmHistory.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据层\HistoryData.cs" />
+    <Compile Include="实体库\HistoryDataService.cs" />
+    <Compile Include="工具库\CameraHelper.cs" />
+    <Compile Include="工具库\Enum.cs" />
+    <Compile Include="界面层\FrmLogin.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="界面层\FrmLogin.Designer.cs">
+      <DependentUpon>FrmLogin.cs</DependentUpon>
+    </Compile>
+    <Compile Include="工具库\SQLiteHelper.cs" />
+    <Compile Include="实体库\SQLiteService.cs" />
+    <Compile Include="数据层\sysAdmin.cs" />
+    <Compile Include="实体库\sysAdminServer.cs" />
+    <Compile Include="界面层\FrmValveControl.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="界面层\FrmValveControl.Designer.cs">
+      <DependentUpon>FrmValveControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="界面层\FrmMsgWithAck .cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="界面层\FrmMsgWithAck .Designer.cs">
+      <DependentUpon>FrmMsgWithAck .cs</DependentUpon>
+    </Compile>
+    <Compile Include="界面层\FrmMsgNoAck.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="界面层\FrmMsgNoAck.Designer.cs">
+      <DependentUpon>FrmMsgNoAck.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据层\plcData.cs" />
+    <Compile Include="实体库\plcDataServer.cs" />
+    <Compile Include="界面层\FrmParamSet.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="界面层\FrmParamSet.Designer.cs">
+      <DependentUpon>FrmParamSet.cs</DependentUpon>
+    </Compile>
+    <Compile Include="工具库\IniConfigHelper.cs" />
+    <Compile Include="数据层\Sysinfo.cs" />
+    <Compile Include="实体库\SysInfoService.cs" />
+    <Compile Include="界面层\Frm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="界面层\Frm.Designer.cs">
+      <DependentUpon>Frm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="界面层\MeterShow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="界面层\MeterShow.Designer.cs">
+      <DependentUpon>MeterShow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="通信层\S7NetLib.cs" />
+    <Compile Include="界面层\FrmPrint.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="界面层\FrmPrint.designer.cs">
+      <DependentUpon>FrmPrint.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="界面层\FrmUserManage.resx">
+      <DependentUpon>FrmUserManage.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="界面层\FrmReport.resx">
+      <DependentUpon>FrmReport.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="界面层\FrmPrint.resx">
+      <DependentUpon>FrmPrint.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="界面层\frmHistory.resx">
+      <DependentUpon>frmHistory.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="界面层\FrmLogin.resx">
+      <DependentUpon>FrmLogin.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="界面层\FrmValveControl.resx">
+      <DependentUpon>FrmValveControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="界面层\FrmMsgWithAck .resx">
+      <DependentUpon>FrmMsgWithAck .cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="界面层\FrmMsgNoAck.resx">
+      <DependentUpon>FrmMsgNoAck.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="界面层\FrmParamSet.resx">
+      <DependentUpon>FrmParamSet.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="界面层\Frm.resx">
+      <DependentUpon>Frm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="界面层\MeterShow.resx">
+      <DependentUpon>MeterShow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
+  <!-- ============ 随程序一起发布的文件 ============ -->
+  <ItemGroup>
+    <!-- SQLite 原生库：x86 / x64 各一份，另放一份到根目录兼容旧路径 -->
+    <Content Include="libs\x86\SQLite.Interop.dll">
+      <Link>x86\SQLite.Interop.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="libs\x64\SQLite.Interop.dll">
+      <Link>x64\SQLite.Interop.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="libs\SQLite.Interop.dll">
+      <Link>SQLite.Interop.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- 界面皮肤图片：源文件在 Resources\Image，构建时原样复制到输出目录的 Image\ -->
+    <Content Include="Resources\Image\**\*.*">
+      <Link>Image\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="scada.ico" />
+    <!-- 运行时数据（数据库 / 配置文件），保持在输出目录 -->
+    <None Include="bin\Debug\DataBaes\PressurizationSationProDB" />
+    <None Include="bin\Debug\Sysinfo.ini" />
+    <None Include="App.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="xbd.DataConvertLib\xbd.DataConvertLib.csproj">
+      <Project>{867237AD-51F4-4CA5-AD32-D68844CC9101}</Project>
+      <Name>xbd.DataConvertLib</Name>
+    </ProjectReference>
+    <ProjectReference Include="xbd.s7netplus\xbd.s7netplus.csproj">
+      <Project>{87dca77d-a82c-4ccd-8792-5e6cfb0cc765}</Project>
+      <Name>xbd.s7netplus</Name>
+    </ProjectReference>
+    <ProjectReference Include="xbd.ControlLib\xbd.ControlLib.csproj">
+      <Project>{D95ED733-CF03-4636-A414-3882D3FA8CAB}</Project>
+      <Name>xbd.ControlLib</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Image\" />
+    <Folder Include="x64\" />
+    <Folder Include="x86\" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

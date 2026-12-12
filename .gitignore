@@ -1,0 +1,40 @@
+# ===== 构建产物 =====
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+# ===== NuGet =====
+# 旧 packages.config 时代的本地包目录，改用 PackageReference 后不再需要
+packages/
+*.nupkg
+*.snupkg
+
+# 还原产物（项目级）
+project.assets.json
+*.nuget.g.props
+*.nuget.g.targets
+
+# ===== 程序输出 / 打包 =====
+output/
+*.publishproj
+Publish/
+
+# ===== 本机临时文件 =====
+*.tmp
+*.bak
+*.log
+Thumbs.db
+desktop.ini
+
+# ===== 不纳入版本库 =====
+# AI 助手工作目录（记忆日志、备份），属于本机私有数据
+.workbuddy/
+# 运行时生成的 SQLite 数据库目录
+DataBaes/
+# 个人文档（如项目经验/面试材料），不进公开仓库
+*.docx

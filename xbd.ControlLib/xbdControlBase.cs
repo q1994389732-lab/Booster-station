@@ -1,0 +1,279 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+
+namespace xbd.ControlLib
+{
+    /// <summary>
+    /// 自定义控件基类：为本控件库中所有控件提供统一的圆角、边框、填充等外观能力，
+    /// 并开启双缓冲与自绘样式以减少重绘闪烁。HMI 界面中的各类仪表/指示控件均可继承此类。
+    /// </summary>
+    [Designer("System.Windows.Forms.Design.ParentControlDesigner, System.Design", typeof(System.ComponentModel.Design.IDesigner))]
+    public partial class xbdControlBase : UserControl, IContainerControl
+    {
+        /// <summary>
+        /// xktControlBase
+        /// 构造函数：初始化组件，并开启双缓冲、自绘、透明背景等控件样式。
+        /// </summary>
+        public xbdControlBase()
+        {
+            InitializeComponent();
+            this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
+            this.SetStyle(ControlStyles.DoubleBuffer, true);
+            this.SetStyle(ControlStyles.ResizeRedraw, true);
+            this.SetStyle(ControlStyles.Selectable, true);
+            this.SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+            this.SetStyle(ControlStyles.UserPaint, true);
+        }
+
+
+        /// <summary>
+        /// The is radius
+        /// </summary>
+        private bool _isRadius = false;
+
+        /// <summary>
+        /// The corner radius
+        /// </summary>
+        private int _cornerRadius = 24;
+
+
+        /// <summary>
+        /// The is show rect
+        /// </summary>
+        private bool _isShowRect = false;
+
+        /// <summary>
+        /// The rect color
+        /// </summary>
+        private Color _rectColor = Color.FromArgb(220, 220, 220);
+
+        /// <summary>
+        /// The rect width
+        /// </summary>
+        private int _rectWidth = 1;
+
+        /// <summary>
+        /// The fill color
+        /// </summary>
+        private Color _fillColor = Color.Transparent;
+        /// <summary>
+        /// 是否圆角
+        /// </summary>
+        /// <value><c>true</c> if this instance is radius; otherwise, <c>false</c>.</value>
+        [Description("是否圆角"), Category("自定义")]
+        public virtual bool IsRadius
+        {
+            get
+            {
+                return this._isRadius;
+            }
+            set
+            {
+                this._isRadius = value;
+                Refresh();
+            }
+        }
+        /// <summary>
+        /// 圆角角度
+        /// </summary>
+        /// <value>The coner radius.</value>
+        [Description("圆角角度"), Category("自定义")]
+        public virtual int ConerRadius
+        {
+            get
+            {
+                return this._cornerRadius;
+            }
+            set
+            {
+                this._cornerRadius = Math.Max(value, 1);
+                Refresh();
+            }
+        }
+
+        /// <summary>
+        /// 是否显示边框
+        /// </summary>
+        /// <value><c>true</c> if this instance is show rect; otherwise, <c>false</c>.</value>
+        [Description("是否显示边框"), Category("自定义")]
+        public virtual bool IsShowRect
+        {
+            get
+            {
+                return this._isShowRect;
+            }
+            set
+            {
+                this._isShowRect = value;
+                Refresh();
+            }
+        }
+        /// <summary>
+        /// 边框颜色
+        /// </summary>
+        /// <value>The color of the rect.</value>
+        [Description("边框颜色"), Category("自定义")]
+        public virtual Color RectColor
+        {
+            get
+            {
+                return this._rectColor;
+            }
+            set
+            {
+                this._rectColor = value;
+                this.Refresh();
+            }
+        }
+        /// <summary>
+        /// 边框宽度
+        /// </summary>
+        /// <value>The width of the rect.</value>
+        [Description("边框宽度"), Category("自定义")]
+        public virtual int RectWidth
+        {
+            get
+            {
+                return this._rectWidth;
+            }
+            set
+            {
+                this._rectWidth = value;
+                Refresh();
+            }
+        }
+        /// <summary>
+        /// 当使用边框时填充颜色，当值为背景色或透明色或空值则不填充
+        /// </summary>
+        /// <value>The color of the fill.</value>
+        [Description("当使用边框时填充颜色，当值为背景色或透明色或空值则不填充"), Category("自定义")]
+        public virtual Color FillColor
+        {
+            get
+            {
+                return this._fillColor;
+            }
+            set
+            {
+                this._fillColor = value;
+                Refresh();
+            }
+        }
+
+        /// <summary>
+        /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
+        /// </summary>
+        /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (this.Visible)
+            {
+                // 控件可见时才处理外形：圆角模式设置圆角窗口区域，否则恢复为普通矩形
+                if (this._isRadius)
+                {
+                    this.SetWindowRegion();
+                }
+                else
+                {
+                    //关闭圆角后显示为原矩形
+                    GraphicsPath g = new GraphicsPath();
+                    g.AddRectangle(base.ClientRectangle);
+                    g.CloseFigure();
+                    base.Region = new Region(g);
+                }
+
+                GraphicsPath graphicsPath = new GraphicsPath();
+                // 只有在需要显示边框或需要填充颜色时，才构造控件外形的绘制路径
+                if (this._isShowRect || (_fillColor != Color.Empty && _fillColor != Color.Transparent && _fillColor != this.BackColor))
+                {
+                    Rectangle clientRectangle = base.ClientRectangle;
+                    if (_isRadius)
+                    {
+                        // 用四段 90° 圆弧拼出圆角矩形：参数依次为 x、y、宽、高、起始角度、扫过角度
+                        graphicsPath.AddArc(0, 0, _cornerRadius, _cornerRadius, 180f, 90f);
+                        graphicsPath.AddArc(clientRectangle.Width - _cornerRadius - 1, 0, _cornerRadius, _cornerRadius, 270f, 90f);
+                        graphicsPath.AddArc(clientRectangle.Width - _cornerRadius - 1, clientRectangle.Height - _cornerRadius - 1, _cornerRadius, _cornerRadius, 0f, 90f);
+                        graphicsPath.AddArc(0, clientRectangle.Height - _cornerRadius - 1, _cornerRadius, _cornerRadius, 90f, 90f);
+                        graphicsPath.CloseFigure();
+                    }
+                    else
+                    {
+                        // 非圆角时直接使用整个客户区矩形
+                        graphicsPath.AddRectangle(clientRectangle);
+                    }
+                }
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;  //使绘图质量最高，即消除锯齿
+                e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                e.Graphics.CompositingQuality = CompositingQuality.HighQuality;
+                // 填充内部颜色（透明色、空颜色或与背景色相同时跳过填充）
+                if (_fillColor != Color.Empty && _fillColor != Color.Transparent && _fillColor != this.BackColor)
+                    e.Graphics.FillPath(new SolidBrush(this._fillColor), graphicsPath);
+                if (this._isShowRect)
+                {
+                    // 沿外形路径绘制边框，线宽由 RectWidth 决定
+                    Color rectColor = this._rectColor;
+                    Pen pen = new Pen(rectColor, (float)this._rectWidth);
+                    e.Graphics.DrawPath(pen, graphicsPath);
+                }
+            }
+            base.OnPaint(e);
+        }
+
+        /// <summary>
+        /// Sets the window region.
+        /// </summary>
+        private void SetWindowRegion()
+        {
+            GraphicsPath path = new GraphicsPath();
+            // 区域矩形向外扩 1 像素，避免边缘出现锯齿残影
+            Rectangle rect = new Rectangle(-1, -1, base.Width + 1, base.Height);
+            path = this.GetRoundedRectPath(rect, this._cornerRadius);
+            base.Region = new Region(path);
+        }
+
+        /// <summary>
+        /// Gets the rounded rect path.
+        /// </summary>
+        /// <param name="rect">The rect.</param>
+        /// <param name="radius">The radius.</param>
+        /// <returns>GraphicsPath.</returns>
+        private GraphicsPath GetRoundedRectPath(Rectangle rect, int radius)
+        {
+            // 以左上角为基准，边长 radius 的正方形作为圆角半径的绘制区域
+            Rectangle rect2 = new Rectangle(rect.Location, new Size(radius, radius));
+            GraphicsPath graphicsPath = new GraphicsPath();
+            graphicsPath.AddArc(rect2, 180f, 90f);//左上角
+            rect2.X = rect.Right - radius;
+            graphicsPath.AddArc(rect2, 270f, 90f);//右上角
+            rect2.Y = rect.Bottom - radius;
+            rect2.Width += 1;
+            rect2.Height += 1;
+            graphicsPath.AddArc(rect2, 360f, 90f);//右下角           
+            rect2.X = rect.Left;
+            graphicsPath.AddArc(rect2, 90f, 90f);//左下角
+            graphicsPath.CloseFigure();
+            return graphicsPath;
+        }
+
+        /// <summary>
+        /// WNDs the proc.
+        /// </summary>
+        /// <param name="m">要处理的 Windows <see cref="T:System.Windows.Forms.Message" />。</param>
+        protected override void WndProc(ref Message m)
+        {
+            // 屏蔽 WM_ERASEBKGND(0x14=20) 消息，防止擦除背景造成闪烁，背景统一由 OnPaint 绘制
+            if (m.Msg != 20)
+            {
+                base.WndProc(ref m);
+            }
+        }
+
+    }
+}
